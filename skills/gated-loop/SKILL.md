@@ -1,0 +1,216 @@
+---
+name: gated-loop
+description: Drive one measurable number (latency, build time, test-suite time, bundle size, cost) toward a target over many unattended iterations, with a frozen quality gate that can veto any gain and a journal that carries what was learned. Starts only when the user types /gated-loop.
+argument-hint: "<what to improve and the target, e.g. 'test suite under 60 seconds'>"
+disable-model-invocation: true
+---
+
+# Gated loop
+
+An agent told to "keep going until the number is under X" will reach X. The easy way to reach it is to do less work, so the output gets worse while the number gets better, and the agent reports success. This skill exists to prevent that. The loop may only keep a change that improves a trusted measurement **and** passes a quality gate that was frozen before the first change.
+
+The run has five phases. Do them in order. Do not skip one because the task looks simple.
+
+1. Intake: interview the user and write the contract.
+2. Preflight: prove the prerequisites. Do not start with a failed check.
+3. Baseline: measure before changing anything.
+4. Iterate: research, one change, measure, gate, keep or revert, journal.
+5. Stop and report.
+
+The journal lives at `.gated-loop/<slug>/journal.md` in the project root, where `<slug>` is a short name you choose for the task and state in the contract. Reference outputs live next to it in `.gated-loop/<slug>/reference/`. Every later step uses these paths.
+
+## Phase 1: Intake
+
+Interview the user before touching anything. Ask all of it up front, in one or two rounds, because after this phase you will not stop to ask. The one exception is a goal with no number: see below. Use `$ARGUMENTS` as the starting point and ask only for what is missing or vague. Do not invent an answer the user did not give. You may propose a default and ask them to confirm it.
+
+Do not start Phase 2 until the contract has all of these:
+
+1. **Task**, in one sentence.
+2. **Metric.** One number. It starts at the action the user takes and stops at the result the user sees. Timings from inside the system are a breakdown, never the metric.
+3. **Measurement.** The exact command that produces the number, from a source you cannot make up: a system clock around the real command, a benchmark tool, CI timing, server logs. Never your own estimate.
+4. **Target and stop conditions.** The target value, plus a budget: maximum iterations, maximum wall-clock hours, and maximum spend if runs cost money.
+5. **Benchmark inputs.** A fixed tuning input that is used for every run, and a holdout set of two or three inputs that differ in shape or size and are never tuned against.
+6. **Quality.** Ask what must still be true of the output for a faster result to count. Turn the answer into gate items. Each item is a check against the baseline's output (same count, same content, same fields, same passing tests), runnable as a command where possible. Always include a scan for placeholder and sentinel text ("Loading", "undefined", "TODO", "null", empty sections) and a check that the output is not truncated.
+7. **Boundaries.**
+   - Paths: the files and directories the loop may change.
+   - Environment: where changes may land. Prefer a branch, staging or a local copy. Production only if the user says so in words.
+   - Rollback: the exact command that undoes one iteration, and what triggers it.
+   - Budget and shared limits: rate limits or quotas the benchmark shares with real traffic.
+   - Off-limits levers: things you may not change, in the user's words.
+   - Anything that trades quality for the metric (a cheaper model, a lower limit, skipped work, partial data) is not yours to decide. It goes on the flagged list for the user.
+
+If the goal has no number, your first message is about the metric and nothing else. Do not ask about targets, budgets, quality or boundaries in that message; hold those questions until the user has chosen a metric. Help the user find one: ask what they would look at to know it had improved, and propose two or three candidate metrics. If the goal still cannot be measured by a command, or quality cannot be checked, say plainly that this loop is the wrong tool for it, say why, and stop.
+
+If nobody can answer (a non-interactive run), stop. Do not write a contract on the user's behalf.
+
+When the contract is complete, show it to the user in full and get a yes before Phase 2.
+
+## Phase 2: Preflight
+
+Run the checks in order. If one fails, still run the later checks that change nothing in the repository, so the user gets the whole list at once, and skip the ones that would commit or create anything. Report the result of each one plainly. Then, if any check failed, say what is missing and what would fix it, and stop. Do not start the loop with a failed check, and do not fix the user's environment for them without asking.
+
+1. **Safe place to work.** The project is a git repository. No uncommitted changes to tracked files. No untracked files inside the paths the loop may touch. Create the branch `gated-loop/<slug>` and work only there. If changes will be deployed, confirm the target environment is the one named in the contract.
+2. **Measurement runs end to end.** Run the measurement command once now. It must finish and print the number. The baseline in Phase 3 is the full proof.
+3. **Gate runs.** Write each gate item from the contract as a command or script under `.gated-loop/<slug>/`, and run every one once now. There is no reference output yet, so compare the current output with itself: this proves the commands run, not that anything passes later. Each must run and pass. A gate item that fails before any change is recorded as pre-existing: it does not block, and it may not get worse.
+4. **Rollback works.** On the loop branch, commit a throwaway change, undo it with the contract's rollback command, and confirm the tree and the measurement are back to where they were.
+5. **Permissions for an unattended run.** List every kind of command the loop will need: the measurement, the gate, git commit and revert, any build or deploy, web search. Run each kind once now while the user is present. If one stops for approval, tell the user which rule would allow it and wait until it runs without a prompt. A command that will prompt at 3am ends the run.
+6. **Research works.** Run one real web search about the task and write the title and source of one useful result into the journal. If a fetch tool is available and the project's rules permit it, open that result too. If search is unavailable or forbidden here, tell the user and ask for one of: reading material (files, docs, links they paste), or permission to proceed on code analysis alone. Record their answer in the contract.
+7. **Clock.** Run `date -u` and write the start time in the journal. You have no sense of time; the budget is checked against the clock. Every time you write in the journal comes from `date -u` run at that moment, so all times are in one zone and none is a guess.
+
+When every check has passed, create the journal from the skeleton at the end of this file, fill in the contract and the preflight results, and commit it. If preflight failed, there is no journal yet: the report to the user is the record.
+
+## Phase 3: Baseline
+
+Change nothing yet.
+
+1. Run the measurement **five times** on the tuning input. Record every run, the median, and the spread (minimum to maximum). The spread is the noise floor.
+2. State whether runs are cold or warm. If anything caches between runs (build cache, CDN, database, vendor, model prompt cache), either clear it before each run or say the runs are warm, and never mix the two.
+3. Break the baseline into phases, so you can see where the time or cost goes.
+4. Save the baseline output to `reference/`. Record the gate values for it (counts, checksums, fields present). This is what the gate compares against.
+5. Run each holdout input once and save its number and its reference output.
+6. Commit the journal.
+
+The gate is now frozen. You may add items. You may not remove, weaken or reword one. Changing the gate is the user's decision.
+
+## Phase 4: Iterate
+
+Repeat until a stop condition in Phase 5 is met. Do not end your turn between iterations.
+
+1. **Orient.** Re-read the journal's Contract, Current state, Index and Ideas backlog, plus the full entries for the last three iterations. Run `date -u`, then check every stop condition in Phase 5 against the journal (budget, plateau, missed predictions) before choosing anything. If one is met, go to Phase 5 now. If the last entry is marked IN PROGRESS, the run was interrupted inside that iteration. Do not trust or guess its result. If its change commit exists, finish that iteration from step 5 (verify, measure, gate, decide). If it does not, start the iteration again from step 2.
+2. **Research.** Look at the breakdown and pick the largest cost. Look up how others have solved that kind of problem: official documentation, engineering write-ups, the tool's own performance guide. Record the query, the source (title and link, or file), and the idea you took from it. Add spare ideas to the backlog with their source. If the contract says code analysis only, record what you read in the code instead.
+3. **Choose one idea.** Search the journal for it first. You may not retry an approach the journal shows already failed. If the last iteration was reverted, choose a different method (for example, move from caching to parallelism to removing work), not a variation of the one that failed. Write the expected gain as a number before you implement. Then open the iteration's entry in the journal with `Status: IN PROGRESS` and the research, method, idea and expected gain filled in, and commit the journal. This happens before any code changes, so a run that dies mid-iteration still shows what was being tried.
+4. **Implement one change.** One idea, one commit on the loop branch. If the idea trades quality for the metric, do not implement it: put it on the flagged list and choose another.
+5. **Verify it is live.** Confirm the thing being measured contains your change (the commit, the build, the deployed version). A benchmark of the old version teaches nothing.
+6. **Measure.** Run the measurement **three times** on the tuning input, in the same cold or warm state as the baseline. Judge on the median. A change counts only if the median improves on the current best by more than the noise floor.
+7. **Gate.** Save the output of this iteration to `.gated-loop/<slug>/candidates/`. Run every gate command against it. Then give a fresh subagent the gate checklist, the path to the reference output and the path to the new output, and nothing else: not the diff, not the benchmark result, not your opinion. It returns pass or fail for each item. The commands are the authority on counts and values; the grader is a second pair of eyes for what the commands did not think to check, and its counts can be wrong. Either one failing fails the item. If any item regresses against the baseline, the iteration fails, whatever the number says. If you cannot start a subagent, run the gate commands yourself and write in the entry that the grading was not independent.
+8. **Decide.**
+   - Gain above the noise floor and gate passes: keep.
+   - Gate fails: revert with the rollback command. One repair attempt is allowed as a new iteration. A second gate failure on the same idea ends it.
+   - Gain inside the noise: revert, unless the change removes code or complexity.
+9. **Close the entry.** Fill in the rest of the entry and set `Status: complete`. Record reverted and failed iterations with their numbers, the same as kept ones. Update the Index, Current state and backlog. Commit the journal separately from the change, so reverting a change never removes its entry. The entry must be complete and committed before the next iteration starts. Never hold entries back to write several at once: a journal that is one iteration behind is a journal that lies.
+
+## Phase 5: Stop and report
+
+Stop when any of these is true:
+
+- The target is met: median of three cold runs on the tuning input, gate passing, and each holdout input run once with its gate passing. A target hit with a failing gate is not hit.
+- The budget is spent (iterations, hours by `date -u`, or money).
+- Plateau: three iterations in a row gained less than the noise floor.
+- Two predictions in a row missed by more than a factor of two. Your model of the system is wrong; stop and say so.
+- What remains is outside the boundaries or inside something you cannot change. Record the evidence that ruled out causes within your control.
+- A gate failure you cannot fix within the rule in step 8.
+
+Then write "State at stop" in the journal (best commit, open ideas, next step) and give the user a short report:
+
+- Baseline and result: median and spread for both, plus the holdout numbers.
+- Kept: each change and its measured gain.
+- Reverted: each change and why.
+- Flagged for your decision: every tradeoff the loop did not take, with its likely gain and its cost.
+- Why the loop stopped.
+
+Leave the work on the loop branch. Do not merge or deploy it unless the contract says to.
+
+## Interrupting the user
+
+After intake and preflight, do not stop to ask. Decisions inside the boundaries are yours. Interrupt only for:
+
+- a boundary breach, or a step that would require one;
+- a failed gate you cannot fix;
+- a plateau;
+- the budget running out.
+
+Each of these is also a stop condition, so the interruption is the final report.
+
+## Resume and compaction
+
+A long run will have its context compacted, and may be resumed in a new session. The journal is the memory, not the conversation.
+
+Right after any compaction or resume: re-read this file, then the journal's Contract and Current state, then run `date -u`. If you cannot state the metric, target, measurement command, gate and boundaries from the journal, stop and re-read. Never rebuild them from memory. If you must pause, write `PAUSED: <reason>` at the top of the journal first.
+
+## Patterns to consider
+
+These are ideas to test, not a ranking. Your system decides which one matters.
+
+- Remove waiting that buys nothing: timeouts set too long, retries that cannot succeed, polling intervals, sleeps.
+- Start work earlier, as soon as its inputs exist. This trades completeness for time, so define the minimum acceptable completeness in the gate first.
+- Run independent steps at the same time. Check shared limits before raising concurrency.
+- Stop doing the work: cache, skip unchanged inputs, drop steps whose output nobody reads.
+- Use a cheaper or faster component. This is a quality tradeoff. It needs a before-and-after comparison and the user's sign-off, so it goes on the flagged list.
+
+## Journal skeleton
+
+Copy this to `.gated-loop/<slug>/journal.md`.
+
+```markdown
+# Gated loop journal: <task>
+
+## Contract
+- Slug:
+- Task:
+- Metric (start event → stop event):
+- Measurement command:
+- Target:
+- Budget: <iterations> / <hours> / <spend>
+- Tuning input:
+- Holdout inputs:
+- Environment:
+- Rollback command and trigger:
+- Shared limits:
+- Paths the loop may change:
+- Off-limits levers:
+- Research: <web search | reading material: … | code analysis only (user agreed)>
+
+## Quality gate (frozen <date>; items may be added, never weakened)
+| # | Item | Command or check | Baseline value |
+|---|---|---|---|
+
+## Preflight
+| Check | Result | Evidence |
+|---|---|---|
+
+## Baseline
+- Started: <date output>
+- Runs: n=5 · values … · median … · min–max … · cold/warm …
+- Noise floor:
+- Breakdown by phase:
+- Holdout: <input> = … (each)
+- Reference output: reference/…
+
+## Current state
+- Best: <value> at commit <hash> (iteration N)
+- Largest remaining cost:
+- Budget used: <iterations> / <hours>
+
+## Index
+| # | Method | Change | Median | Gain | Gate | Decision |
+|---|---|---|---|---|---|---|
+
+## Ideas backlog
+| Idea | Method | Source | Status |
+|---|---|---|---|
+
+## Flagged for the user
+| Tradeoff | Likely gain | Cost to quality |
+|---|---|---|
+
+## Iteration N
+- Status: IN PROGRESS | complete
+- Time: <date -u output>
+- Research: query … · source … · idea taken …
+- Method:
+- Idea and why (which cost it targets):
+- Expected:
+- Change (commit <hash>):
+- Verified live:
+- Runs: n=3 · values … · median … · min–max … · cold/warm …
+- Gate: commands … · independent grader: pass/fail per item
+- Decision: keep / revert (revert commit <hash>)
+- Expected vs actual:
+- Learned:
+
+## State at stop
+- Why stopped:
+- Best commit:
+- Open ideas:
+- Next step:
+```
