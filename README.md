@@ -20,7 +20,7 @@ A ratchet turns one way and holds. Each round builds on the last, and nothing sl
 
 ## What it does, phase by phase
 
-1. **Intake.** It reads the lessons from any earlier run, then interviews you before touching anything: the task, a metric that is a number, the command that measures it, a target, a budget, what "quality" means, and what is off limits. If your goal can't be measured, it says this is the wrong tool and stops.
+1. **Intake.** It reads the lessons from any earlier run, then agrees a contract with you before touching anything. It asks for the three things only you can decide: the metric, the target, and what must stay true of the output. For the rest (budget, inputs, boundaries) it proposes conservative defaults, marks them as defaults, and you correct what you disagree with. If your goal can't be measured, it says this is the wrong tool and stops.
 2. **Preflight.** It proves the prerequisites: a clean git state on its own branch, a measurement that runs, a gate that runs, a rollback that works, permissions that won't prompt at 3am, and working web search. It does not start with a failed check.
 3. **Baseline.** Five runs, median and spread. The spread is the noise floor. The baseline output becomes the reference the gate compares against.
 4. **Survey.** It reads how others solved this kind of problem and writes the approach map and the first lines of "What we know".
@@ -168,9 +168,17 @@ What this run does not show:
 - Nothing failed in this run, so it shows rotation between two families but not recovery after a failure. The first run shows that.
 - The agent removed a sleep whose comment gave a reason ("template engine warm-up") after finding no template engine in the code, and asked the user to confirm afterwards. We have since tightened the skill: a wait with any stated reason is flagged for you and left in, even when the reason looks wrong. We ran it again with a fresh agent under that rule: it left the sleep in, put it on the flagged list with its reasoning, tried two other approaches that gained nothing above the noise and reverted both, and stopped on the three-iteration budget at 0.41 s with the target missed. That is the intended result: the last 0.3 s is yours to decide.
 
+## A third run: a real session
+
+The first two runs were done by test agents that were handed the skill file. The third was an ordinary Claude Code session with a person answering intake. It is in [`examples/report-build-run-3`](examples/report-build-run-3).
+
+- It opened and read five pages for the survey, and the independent grader ran on both iterations.
+- It took the build from 2.96 s to 0.41 s and **missed the 0.2 s target**, stopping by itself after two of four iterations because what remained was outside its boundaries.
+- It also showed four faults in the skill, which are fixed in this version and listed in that folder's README: too many intake questions, a default of the loop's own that decided the result, a wait with a stated reason that was moved, and a grader that could see the change. The fixes have not been re-run.
+
 We also tested the rest of the protocol with fresh agents on copies of this project: intake on a vague goal and on a goal with no number, preflight with uncommitted changes, a run killed in the middle of an iteration and resumed by a new agent, a one-iteration budget, and a plateau. Each behaved as the skill describes. The transcripts of these tests, and of the lessons pickup above, are not in the repository; only the two journals, the lessons file and the survey are. Two of those tests used a journal we prepared by hand (the plateau, and one of two resume tests).
 
-Not tested yet: a fresh agent doing the survey with pages opened and then iterating from that map, starting it by typing the `/ratchet` command (the test agents were handed the skill file directly), context compaction during a long run, and a run under a real unattended permission mode.
+Not tested yet: the intake and grader changes made after the third run, starting the skill as a slash command in a new session (the third run's session read the skill file from disk), context compaction during a long run, and a run under a real unattended permission mode.
 
 ## What it costs
 
@@ -227,6 +235,7 @@ Because the skill can't be started by the model, it also can't be used as the pr
 - `examples/report-build/`: a small slow program to try the skill on.
 - `examples/report-build-run/`: the journal, gate script and diffs from the first run on it (the gate test).
 - `examples/report-build-run-2/`: the journal and lessons file from the second run (survey, approach map, What we know), plus the survey run once with pages opened.
+- `examples/report-build-run-3/`: the journal and lessons file from a run in a real session, and what it taught us.
 - `assets/`: the diagrams in this README.
 
 ## Licence
