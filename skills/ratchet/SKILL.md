@@ -1,25 +1,30 @@
 ---
-name: gated-loop
-description: Drive one measurable number (latency, build time, test-suite time, bundle size, cost) toward a target over many iterations in one long session, with a frozen quality gate that can veto any gain and a journal that carries what was learned. Starts only when the user types /gated-loop.
+name: ratchet
+description: Drive one measurable number (latency, build time, test-suite time, bundle size, cost) toward a target over many iterations in one long session, by surveying how others solved the problem, trying one approach per round, and writing down what was learned, with a frozen quality gate that can veto any gain. Starts only when the user types /ratchet.
 argument-hint: "<what to improve and the target, e.g. 'test suite under 60 seconds'>"
 disable-model-invocation: true
 ---
 
-# Gated loop
+# Ratchet
 
 An agent told to "keep going until the number is under X" will reach X. The easy way to reach it is to do less work, so the output gets worse while the number gets better, and the agent reports success. This skill exists to prevent that. The loop may only keep a change that improves a trusted measurement **and** passes a quality gate that was frozen before the first change.
 
-The run has five phases. Do them in order. Do not skip one because the task looks simple.
+The loop is also meant to get smarter as it goes. It reads how others solved this kind of problem before it changes anything, works through different approaches on purpose, and keeps a running list of what it has learned about this system. Each round starts from that list, not from scratch.
+
+The run has six phases. Do them in order. Do not skip one because the task looks simple.
 
 1. Intake: interview the user and write the contract.
 2. Preflight: prove the prerequisites. Do not start with a failed check.
 3. Baseline: measure before changing anything.
-4. Iterate: research, one change, measure, gate, keep or revert, journal.
-5. Stop and report.
+4. Survey: read how others solved this kind of problem and write the approach map.
+5. Iterate: research, one change, measure, gate, keep or revert, journal.
+6. Stop and report, and write the lessons file.
 
-The journal lives at `.gated-loop/<slug>/journal.md` in the project root, where `<slug>` is a short name you choose for the task and state in the contract. Reference outputs live next to it in `.gated-loop/<slug>/reference/`. Every later step uses these paths.
+The journal lives at `.ratchet/<slug>/journal.md` in the project root, where `<slug>` is a short name you choose for the task and state in the contract. Reference outputs live next to it in `.ratchet/<slug>/reference/`. Lessons that outlive one run live at `.ratchet/lessons.md`, one file for the whole project. Every later step uses these paths.
 
 ## Phase 1: Intake
+
+First look for lessons from an earlier run on this project. Read `.ratchet/lessons.md` if it is in the working tree. If it is not, an earlier run may have left it on its own branch: list them with `git branch --list 'ratchet/*'` and read the newest with `git show <branch>:.ratchet/lessons.md`. If you find one, say at the top of your first message what you are carrying over: what worked, what failed and why, and which gate items you propose to reuse. This comes before anything else that message contains. Lessons are leads, not facts. The system may have changed since, so anything you carry over is measured again before you rely on it. If there is no lessons file, say nothing about it.
 
 Interview the user before touching anything. Ask all of it up front, in one or two rounds, because after this phase you will not stop to ask. The one exception is a goal with no number: see below. Use `$ARGUMENTS` as the starting point and ask only for what is missing or vague. Do not invent an answer the user did not give. You may propose a default and ask them to confirm it.
 
@@ -49,15 +54,15 @@ When the contract is complete, show it to the user in full and get a yes before 
 
 Run the checks in order. If one fails, still run the later checks that change nothing in the repository, so the user gets the whole list at once, and skip the ones that would commit or create anything. Report the result of each one plainly. Then, if any check failed, say what is missing and what would fix it, and stop. Do not start the loop with a failed check, and do not fix the user's environment for them without asking.
 
-1. **Safe place to work.** The project is a git repository. No uncommitted changes to tracked files. No untracked files inside the paths the loop may touch. Create the branch `gated-loop/<slug>` and work only there. If changes will be deployed, confirm the target environment is the one named in the contract.
+1. **Safe place to work.** The project is a git repository. No uncommitted changes to tracked files. No untracked files inside the paths the loop may touch. Create the branch `ratchet/<slug>` and work only there. If changes will be deployed, confirm the target environment is the one named in the contract.
 2. **Measurement runs end to end.** Run the measurement command once now. It must finish and print the number. The baseline in Phase 3 is the full proof.
-3. **Gate runs.** Write each gate item from the contract as a command or script under `.gated-loop/<slug>/`, and run every one once now. There is no reference output yet, so compare the current output with itself: this proves the commands run, not that anything passes later. Each must run and pass. A gate item that fails before any change is recorded as pre-existing: it does not block, and it may not get worse.
+3. **Gate runs.** Write each gate item from the contract as a command or script under `.ratchet/<slug>/`, and run every one once now. There is no reference output yet, so compare the current output with itself: this proves the commands run, not that anything passes later. Each must run and pass. A gate item that fails before any change is recorded as pre-existing: it does not block, and it may not get worse.
 4. **Rollback works.** On the loop branch, commit a throwaway change, undo it with the contract's rollback command, and confirm the tree and the measurement are back to where they were.
 5. **Permissions for an unattended run.** List every kind of command the loop will need: the measurement, the gate, git commit and revert, any build or deploy, web search. Run each kind once now while the user is present. If one stops for approval, tell the user which rule would allow it and wait until it runs without a prompt. A command that will prompt at 3am ends the run.
 6. **Research works.** Run one real web search about the task and write the title and source of one useful result into the journal. If a fetch tool is available and the project's rules permit it, open that result too. If search is unavailable or forbidden here, tell the user and ask for one of: reading material (files, docs, links they paste), or permission to proceed on code analysis alone. Record their answer in the contract.
 7. **Clock.** Run `date -u` and write the start time in the journal. You have no sense of time; the budget is checked against the clock. Every time you write in the journal comes from `date -u` run at that moment, so all times are in one zone and none is a guess.
 
-When every check has passed, create the journal from the skeleton at the end of this file, fill in the contract and the preflight results, and commit it. If preflight failed, there is no journal yet: the report to the user is the record.
+When every check has passed, create the journal from the skeleton at the end of this file, fill in the contract and the preflight results, and commit it. If intake read a lessons file from another branch, copy it to `.ratchet/lessons.md` in the same commit. If preflight failed, there is no journal yet: the report to the user is the record.
 
 ## Phase 3: Baseline
 
@@ -72,24 +77,37 @@ Change nothing yet.
 
 The gate is now frozen. You may add items. You may not remove, weaken or reword one. Changing the gate is the user's decision.
 
-## Phase 4: Iterate
+## Phase 4: Survey
 
-Repeat until a stop condition in Phase 5 is met. Do not end your turn between iterations.
+Before the first change, find out how this kind of problem is usually solved. Use the baseline breakdown to decide what to look up: the survey is about the costs you measured, not the ones you guessed.
 
-1. **Orient.** Re-read the journal's Contract, Current state, Index and Ideas backlog, plus the full entries for the last three iterations. Run `date -u`, then check every stop condition in Phase 5 against the journal (budget, plateau, missed predictions) before choosing anything. If one is met, go to Phase 5 now. If the last entry is marked IN PROGRESS, the run was interrupted inside that iteration. Do not trust or guess its result. If its change commit exists, finish that iteration from step 5 (verify, measure, gate, decide). If it does not, start the iteration again from step 2.
-2. **Research.** Look at the breakdown and pick the largest cost. Look up how others have solved that kind of problem: official documentation, engineering write-ups, the tool's own performance guide. Record the query, the source (title and link, or file), and the idea you took from it. Add spare ideas to the backlog with their source. If the contract says code analysis only, record what you read in the code instead.
-3. **Choose one idea.** Search the journal for it first. You may not repeat an approach the journal shows already failed. If the last iteration was reverted, choose a different method (for example, move from caching to parallelism to removing work). One exception: you may try a single controlled variation of a failed approach if the entry states what is different and why the earlier failure does not apply. If that variation fails too, the approach is closed. Write the expected gain as a number before you implement. Then open the iteration's entry in the journal with `Status: IN PROGRESS` and the research, method, idea and expected gain filled in, and commit the journal. This happens before any code changes, so a run that dies mid-iteration still shows what was being tried.
+1. **Read.** Look for official documentation, the tool's own performance guide, engineering write-ups, and comparable systems and how they are built. Open and read the sources where a fetch tool is available and the project's rules permit it. A search result's title is not a source you have read: if you could only see the title or a snippet, mark it `not read`. Three to six sources actually read is enough. Start with what `.ratchet/lessons.md` says, if it exists.
+2. **Write the approach map** in the journal: five to ten candidate approaches, grouped by method family (for example: remove work, cache, run in parallel, batch, start earlier, change an algorithm or data structure, change a component). Each row has the source, the cost from the breakdown it targets, the expected gain, and the risk to quality. An approach that trades quality for the metric goes on the flagged list, not on the map.
+3. **Start "What we know"** in the journal with what the baseline and the survey have established about this system, each line marked with where it came from (`baseline`, `survey`, or later `iteration N`).
+4. Commit the journal.
+
+If the contract says code analysis only, build the map from the code and the reading material the user gave, and write `Research: code analysis only` at the top of the map. Never invent a source.
+
+The survey counts against the hour budget. Keep it to about the time one iteration takes.
+
+## Phase 5: Iterate
+
+Repeat until a stop condition in Phase 6 is met. Do not end your turn between iterations.
+
+1. **Orient.** Re-read the journal's Contract, Current state, What we know, Index and Approach map, plus the full entries for the last three iterations. Run `date -u`, then check every stop condition in Phase 6 against the journal (budget, plateau, missed predictions) before choosing anything. If one is met, go to Phase 6 now. If the last entry is marked IN PROGRESS, the run was interrupted inside that iteration. Do not trust or guess its result. If its change commit exists, finish that iteration from step 5 (verify, measure, gate, decide). If it does not, start the iteration again from step 2.
+2. **Research.** Look at the breakdown and pick the largest cost. Start from the approach map and What we know. Then look up what you need for this round: the details of the approach you are about to try, or a new angle if the map has run dry. Use official documentation, engineering write-ups, the tool's own performance guide. Record the query, the source (title and link, or file), and the idea you took from it. Add any new idea to the approach map with its source and its method family. If the contract says code analysis only, record what you read in the code instead.
+3. **Choose one idea.** Take it from the approach map, and search the journal for it first. Rotate through the method families on purpose, not only after a failure: do not spend more than two iterations in a row in one family unless the last one in that family gained more than the noise floor. When a family stops paying, move to the next one on the map. You may not repeat an approach the journal shows already failed. If the last iteration was reverted, choose a different method (for example, move from caching to parallelism to removing work). One exception: you may try a single controlled variation of a failed approach if the entry states what is different and why the earlier failure does not apply. If that variation fails too, the approach is closed. Write the expected gain as a number before you implement. Then open the iteration's entry in the journal with `Status: IN PROGRESS` and the research, method, idea and expected gain filled in, and commit the journal. This happens before any code changes, so a run that dies mid-iteration still shows what was being tried.
 4. **Implement one change.** One idea, one commit on the loop branch. If the idea trades quality for the metric, do not implement it: put it on the flagged list and choose another. Waits and delays need care. A wait that exists for a reason (a rate limit, backoff, debounce, a shared quota) goes on the flagged list. A wait with no stated reason, whose removal leaves the gate output identical, is a normal change. If you do not know the reason, check the comments and `git blame` first; if it is still unknown, flag it.
 5. **Verify it is live.** Confirm the thing being measured contains your change (the commit, the build, the deployed version). A benchmark of the old version teaches nothing.
 6. **Measure.** Run the measurement **three times** on the tuning input, in the same cold or warm state as the baseline. Judge on the median. A change counts only if the median improves on the current best by more than the noise floor.
-7. **Gate.** Save the output of this iteration to `.gated-loop/<slug>/candidates/`. Run every gate command against it. Then give a fresh subagent the gate checklist, the path to the reference output and the path to the new output, and nothing else: not the diff, not the benchmark result, not your opinion. It returns pass or fail for each item. The commands are the authority on counts and values; the grader is a second pair of eyes for what the commands did not think to check, and its counts can be wrong. Either one failing fails the item. If any item regresses against the baseline, the iteration fails, whatever the number says. If you cannot start a subagent, run the gate commands yourself and write in the entry that the grading was not independent.
+7. **Gate.** Save the output of this iteration to `.ratchet/<slug>/candidates/`. Run every gate command against it. Then give a fresh subagent the gate checklist, the path to the reference output and the path to the new output, and nothing else: not the diff, not the benchmark result, not your opinion. It returns pass or fail for each item. The commands are the authority on counts and values; the grader is a second pair of eyes for what the commands did not think to check, and its counts can be wrong. Either one failing fails the item. If any item regresses against the baseline, the iteration fails, whatever the number says. If you cannot start a subagent, run the gate commands yourself and write in the entry that the grading was not independent.
 8. **Decide.**
    - Gain above the noise floor and gate passes: keep.
    - Gate fails: revert with the rollback command. One repair attempt is allowed as a new iteration. A second gate failure on the same idea ends it.
    - Gain inside the noise: revert, unless the change removes code or complexity.
-9. **Close the entry.** Fill in the rest of the entry and set `Status: complete`. Record reverted and failed iterations with their numbers, the same as kept ones. Update the Index, Current state and backlog. Commit the journal separately from the change, so reverting a change never removes its entry. The entry must be complete and committed before the next iteration starts. Never hold entries back to write several at once: a journal that is one iteration behind is a journal that lies.
+9. **Close the entry.** Fill in the rest of the entry and set `Status: complete`. Record reverted and failed iterations with their numbers, the same as kept ones. Update the Index, Current state and the status column of the approach map. Update What we know: add what this iteration established about the system (what moved the number, what did not, any constraint discovered), marked `iteration N`. Merge it with lines that say the same thing and correct lines it contradicts, so the list stays short and true. An iteration that taught nothing new says so in its entry. Commit the journal separately from the change, so reverting a change never removes its entry. The entry must be complete and committed before the next iteration starts. Never hold entries back to write several at once: a journal that is one iteration behind is a journal that lies.
 
-## Phase 5: Stop and report
+## Phase 6: Stop and report
 
 Stop when any of these is true:
 
@@ -100,13 +118,25 @@ Stop when any of these is true:
 - What remains is outside the boundaries or inside something you cannot change. Record the evidence that ruled out causes within your control.
 - A gate failure you cannot fix within the rule in step 8.
 
-Then write "State at stop" in the journal (best commit, open ideas, next step) and give the user a short report:
+Then write "State at stop" in the journal (best commit, open ideas, next step).
+
+Then write the lessons file, `.ratchet/lessons.md`, and commit it. It is for the next run on this project, which may have a different metric, so write what would still be useful then. If the file exists, add a section for this run and leave earlier sections alone. Keep each section under about thirty lines:
+
+- the run: slug, date, metric, baseline and result;
+- what worked, with the measured gain;
+- what failed and why, so it is not tried again blind;
+- what we know about this system (the lasting lines from What we know);
+- gate items worth reusing, with their commands;
+- what was flagged and left for the user.
+
+Then give the user a short report:
 
 - Baseline and result: median and spread for both, plus the holdout numbers.
 - Kept: each change and its measured gain.
 - Reverted: each change and why.
 - Flagged for your decision: every tradeoff the loop did not take, with its likely gain and its cost.
 - Why the loop stopped.
+- Where the lessons file is.
 - How the gate was graded: by commands and an independent grader, or by commands only. If any iteration was graded without the independent grader, say so plainly.
 
 Leave the work on the loop branch. Do not merge or deploy it unless the contract says to.
@@ -126,7 +156,7 @@ Each of these is also a stop condition, so the interruption is the final report.
 
 A long run will have its context compacted, and may be resumed in a new session. The journal is the memory, not the conversation.
 
-Right after any compaction or resume: re-read this file, then the journal's Contract and Current state, then run `date -u`. If you cannot state the metric, target, measurement command, gate and boundaries from the journal, stop and re-read. Never rebuild them from memory. If you must pause, write `PAUSED: <reason>` at the top of the journal first.
+Right after any compaction or resume: re-read this file, then the journal's Contract, Current state and What we know, then run `date -u`. If you cannot state the metric, target, measurement command, gate and boundaries from the journal, stop and re-read. Never rebuild them from memory. If you must pause, write `PAUSED: <reason>` at the top of the journal first.
 
 ## Patterns to consider
 
@@ -140,10 +170,10 @@ These are ideas to test, not a ranking. Your system decides which one matters.
 
 ## Journal skeleton
 
-Copy this to `.gated-loop/<slug>/journal.md`.
+Copy this to `.ratchet/<slug>/journal.md`.
 
 ```markdown
-# Gated loop journal: <task>
+# Ratchet journal: <task>
 
 ## Contract
 - Slug:
@@ -186,9 +216,15 @@ Copy this to `.gated-loop/<slug>/journal.md`.
 | # | Method | Change | Median | Gain | Gate | Decision |
 |---|---|---|---|---|---|---|
 
-## Ideas backlog
-| Idea | Method | Source | Status |
-|---|---|---|---|
+## Approach map (from the survey; new ideas are added with a source)
+- Research: <sources read | code analysis only>
+- Sources read: <title · link or file · read / not read>
+
+| # | Method family | Approach | Source | Cost it targets | Expected gain | Risk to quality | Status |
+|---|---|---|---|---|---|---|---|
+
+## What we know (updated every iteration; short, no duplicates)
+- <finding about this system> (baseline | survey | iteration N)
 
 ## Flagged for the user
 | Tradeoff | Likely gain | Cost to quality |
@@ -198,7 +234,7 @@ Copy this to `.gated-loop/<slug>/journal.md`.
 - Status: IN PROGRESS | complete
 - Time: <date -u output>
 - Research: query … · source … · idea taken …
-- Method:
+- Method family (and approach # from the map):
 - Idea and why (which cost it targets):
 - Expected:
 - Change (commit <hash>):
@@ -208,6 +244,7 @@ Copy this to `.gated-loop/<slug>/journal.md`.
 - Decision: keep / revert (revert commit <hash>)
 - Expected vs actual:
 - Learned:
+- Added to What we know:
 
 ## State at stop
 - Why stopped:

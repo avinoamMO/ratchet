@@ -1,30 +1,34 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 400" width="920" height="400" role="img" aria-label="The five phases of a gated loop: intake, preflight, baseline, iterate, stop and report. Inside iterate: research, one change, measure three times, gate, then keep or revert, then journal." font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 400" width="920" height="400" role="img" aria-label="The six phases of Ratchet: intake, preflight, baseline, survey, iterate, report. Inside one iteration: research the next approach, one change, measure three times, gate, then keep or revert. The journal's list of what we know grows every round." font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">
 <rect width="920" height="400" rx="10" fill="#0d1117"/>
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9198a1"/></marker></defs>
-<rect x="20" y="28" width="160" height="84" rx="8" fill="#151b23" stroke="#3d444d" stroke-width="1"/>
-<text x="100.0" y="58" text-anchor="middle" font-size="15" font-weight="600" fill="#f0f6fc">1 Intake</text>
-<text x="100.0" y="80" text-anchor="middle" font-size="12" fill="#9198a1">Agree the contract</text><text x="100.0" y="96" text-anchor="middle" font-size="12" fill="#9198a1">with you</text>
-<line x1="182" y1="70.0" x2="198" y2="70.0" stroke="#9198a1" stroke-width="1.5" marker-end="url(#a)"/>
-<rect x="200" y="28" width="160" height="84" rx="8" fill="#151b23" stroke="#3d444d" stroke-width="1"/>
-<text x="280.0" y="58" text-anchor="middle" font-size="15" font-weight="600" fill="#f0f6fc">2 Preflight</text>
-<text x="280.0" y="80" text-anchor="middle" font-size="12" fill="#9198a1">Prove every</text><text x="280.0" y="96" text-anchor="middle" font-size="12" fill="#9198a1">prerequisite</text>
-<line x1="362" y1="70.0" x2="378" y2="70.0" stroke="#9198a1" stroke-width="1.5" marker-end="url(#a)"/>
-<rect x="380" y="28" width="160" height="84" rx="8" fill="#151b23" stroke="#3d444d" stroke-width="1"/>
-<text x="460.0" y="58" text-anchor="middle" font-size="15" font-weight="600" fill="#f0f6fc">3 Baseline</text>
-<text x="460.0" y="80" text-anchor="middle" font-size="12" fill="#9198a1">5 runs, noise floor,</text><text x="460.0" y="96" text-anchor="middle" font-size="12" fill="#9198a1">reference output</text>
-<line x1="542" y1="70.0" x2="558" y2="70.0" stroke="#9198a1" stroke-width="1.5" marker-end="url(#a)"/>
-<rect x="560" y="28" width="160" height="84" rx="8" fill="#151b23" stroke="#4493f8" stroke-width="2"/>
-<text x="640.0" y="58" text-anchor="middle" font-size="15" font-weight="600" fill="#f0f6fc">4 Iterate</text>
-<text x="640.0" y="80" text-anchor="middle" font-size="12" fill="#9198a1">One change at a time</text><text x="640.0" y="96" text-anchor="middle" font-size="12" fill="#9198a1">until a stop rule</text>
-<line x1="722" y1="70.0" x2="738" y2="70.0" stroke="#9198a1" stroke-width="1.5" marker-end="url(#a)"/>
-<rect x="740" y="28" width="160" height="84" rx="8" fill="#151b23" stroke="#3d444d" stroke-width="1"/>
-<text x="820.0" y="58" text-anchor="middle" font-size="15" font-weight="600" fill="#f0f6fc">5 Stop and report</text>
-<text x="820.0" y="80" text-anchor="middle" font-size="12" fill="#9198a1">Kept, reverted,</text><text x="820.0" y="96" text-anchor="middle" font-size="12" fill="#9198a1">flagged for you</text>
-<path d="M640.0 112 L640.0 150" stroke="#4493f8" stroke-width="1.5" stroke-dasharray="4 4" fill="none"/>
+<rect x="20" y="28" width="130" height="84" rx="8" fill="#151b23" stroke="#3d444d" stroke-width="1"/>
+<text x="85.0" y="58" text-anchor="middle" font-size="15" font-weight="600" fill="#f0f6fc">1 Intake</text>
+<text x="85.0" y="80" text-anchor="middle" font-size="12" fill="#9198a1">Agree the contract</text><text x="85.0" y="96" text-anchor="middle" font-size="12" fill="#9198a1">with you</text>
+<line x1="152" y1="70.0" x2="168" y2="70.0" stroke="#9198a1" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="170" y="28" width="130" height="84" rx="8" fill="#151b23" stroke="#3d444d" stroke-width="1"/>
+<text x="235.0" y="58" text-anchor="middle" font-size="15" font-weight="600" fill="#f0f6fc">2 Preflight</text>
+<text x="235.0" y="80" text-anchor="middle" font-size="12" fill="#9198a1">Prove every</text><text x="235.0" y="96" text-anchor="middle" font-size="12" fill="#9198a1">prerequisite</text>
+<line x1="302" y1="70.0" x2="318" y2="70.0" stroke="#9198a1" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="320" y="28" width="130" height="84" rx="8" fill="#151b23" stroke="#3d444d" stroke-width="1"/>
+<text x="385.0" y="58" text-anchor="middle" font-size="15" font-weight="600" fill="#f0f6fc">3 Baseline</text>
+<text x="385.0" y="80" text-anchor="middle" font-size="12" fill="#9198a1">5 runs, noise floor,</text><text x="385.0" y="96" text-anchor="middle" font-size="12" fill="#9198a1">reference output</text>
+<line x1="452" y1="70.0" x2="468" y2="70.0" stroke="#9198a1" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="470" y="28" width="130" height="84" rx="8" fill="#151b23" stroke="#3d444d" stroke-width="1"/>
+<text x="535.0" y="58" text-anchor="middle" font-size="15" font-weight="600" fill="#f0f6fc">4 Survey</text>
+<text x="535.0" y="80" text-anchor="middle" font-size="12" fill="#9198a1">Read how others</text><text x="535.0" y="96" text-anchor="middle" font-size="12" fill="#9198a1">solved it</text>
+<line x1="602" y1="70.0" x2="618" y2="70.0" stroke="#9198a1" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="620" y="28" width="130" height="84" rx="8" fill="#151b23" stroke="#4493f8" stroke-width="2"/>
+<text x="685.0" y="58" text-anchor="middle" font-size="15" font-weight="600" fill="#f0f6fc">5 Iterate</text>
+<text x="685.0" y="80" text-anchor="middle" font-size="12" fill="#9198a1">One approach a</text><text x="685.0" y="96" text-anchor="middle" font-size="12" fill="#9198a1">round, gated</text>
+<line x1="752" y1="70.0" x2="768" y2="70.0" stroke="#9198a1" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="770" y="28" width="130" height="84" rx="8" fill="#151b23" stroke="#3d444d" stroke-width="1"/>
+<text x="835.0" y="58" text-anchor="middle" font-size="15" font-weight="600" fill="#f0f6fc">6 Report</text>
+<text x="835.0" y="80" text-anchor="middle" font-size="12" fill="#9198a1">Kept, reverted,</text><text x="835.0" y="96" text-anchor="middle" font-size="12" fill="#9198a1">lessons file</text>
+<path d="M685.0 112 L685.0 150" stroke="#4493f8" stroke-width="1.5" stroke-dasharray="4 4" fill="none"/>
 <rect x="20" y="150" width="880" height="230" rx="10" fill="none" stroke="#4493f8" stroke-width="1.5" stroke-dasharray="4 4"/>
 <text x="38" y="176" font-size="13" font-weight="600" fill="#4493f8">Inside one iteration</text>
 <rect x="38" y="198" width="150" height="60" rx="8" fill="#151b23" stroke="#3d444d"/>
-<text x="113.0" y="224" text-anchor="middle" font-size="14" font-weight="600" fill="#f0f6fc">Research</text><text x="113.0" y="243" text-anchor="middle" font-size="12" fill="#9198a1">the largest cost</text>
+<text x="113.0" y="224" text-anchor="middle" font-size="14" font-weight="600" fill="#f0f6fc">Research</text><text x="113.0" y="243" text-anchor="middle" font-size="12" fill="#9198a1">next approach on the map</text>
 <line x1="190" y1="228.0" x2="214" y2="228.0" stroke="#9198a1" stroke-width="1.5" marker-end="url(#a)"/>
 <rect x="216" y="198" width="150" height="60" rx="8" fill="#151b23" stroke="#3d444d"/>
 <text x="291.0" y="224" text-anchor="middle" font-size="14" font-weight="600" fill="#f0f6fc">One change</text><text x="291.0" y="243" text-anchor="middle" font-size="12" fill="#9198a1">one commit</text>
@@ -41,7 +45,7 @@
 <rect x="762" y="244" width="118" height="48" rx="8" fill="#25171c" stroke="#f85149"/>
 <text x="821.0" y="265" text-anchor="middle" font-size="14" font-weight="600" fill="#f85149">Revert</text><text x="821.0" y="282" text-anchor="middle" font-size="11" fill="#9198a1">no gain or gate fail</text>
 <rect x="38" y="312" width="842" height="40" rx="8" fill="#151b23" stroke="#3d444d"/>
-<text x="459.0" y="337" text-anchor="middle" font-size="13" fill="#f0f6fc"><tspan font-weight="600">Journal</tspan>: entry opened before the change, closed before the next iteration, read at the start of each one</text>
+<text x="459.0" y="337" text-anchor="middle" font-size="13" fill="#f0f6fc"><tspan font-weight="600">Journal</tspan>: approach map, every result, and a growing list of what we know. Read at the start of each round.</text>
 <path d="M821.0 292 L821.0 309" stroke="#9198a1" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
 <path d="M113.0 311 L113.0 261" stroke="#9198a1" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
 </svg>

@@ -22,7 +22,7 @@ claude
 Then type:
 
 ```
-/gated-loop make the report build under 1 second without changing the report
+/ratchet make the report build under 1 second without changing the report
 ```
 
 Answers you can give at intake:

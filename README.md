@@ -1,10 +1,39 @@
-# gated-loop
+# Ratchet
 
-A Claude Code skill for improving one number over many iterations without letting the agent cheat.
+**Stop prompting Claude to make it better. Give it a KPI and a journal, and it gets smarter every round.**
+
+Ratchet is a Claude Code skill for improving one number: a latency, a build time, a test-suite time, a cost, an SLA. Each round it reads how others solved the problem, tries a different approach, writes down what it learned about your system, and keeps the change only if quality holds.
+
+A ratchet turns one way and holds. Each round builds on the last, and nothing slips back past the gate.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/phases-dark.svg">
+  <img src="assets/phases-light.svg" alt="The six phases: intake, preflight, baseline, survey, iterate, report. Inside one iteration: research the next approach, one change, measure three times, gate, then keep or revert. The journal holds the approach map, every result and a growing list of what we know, and is read at the start of each round." width="920">
+</picture>
+
+## How it learns
+
+- **It surveys before it changes anything.** After measuring the baseline, it reads documentation, performance guides and engineering write-ups for the costs it measured, and writes an **approach map**: five to ten candidate approaches grouped by method family (remove work, cache, run in parallel, batch, and so on), each with its source, expected gain and risk to quality.
+- **It tries different approaches on purpose.** It works through the map family by family. It does not spend more than two rounds in a row on one family unless that family is still paying, and it does not repeat an approach that failed.
+- **It keeps a list called "What we know".** Every round adds what was established about your system: what moves the number, what doesn't, which constraints turned up. The list is short, has no duplicates, and is re-read at the start of every round.
+- **It leaves lessons behind.** At the stop it writes `.ratchet/lessons.md`: what worked, what failed and why, and which quality checks are worth reusing. The next run on the same project reads it first and tells you what it is carrying over.
+
+## What it does, phase by phase
+
+1. **Intake.** It reads the lessons from any earlier run, then interviews you before touching anything: the task, a metric that is a number, the command that measures it, a target, a budget, what "quality" means, and what is off limits. If your goal can't be measured, it says this is the wrong tool and stops.
+2. **Preflight.** It proves the prerequisites: a clean git state on its own branch, a measurement that runs, a gate that runs, a rollback that works, permissions that won't prompt at 3am, and working web search. It does not start with a failed check.
+3. **Baseline.** Five runs, median and spread. The spread is the noise floor. The baseline output becomes the reference the gate compares against.
+4. **Survey.** It reads how others solved this kind of problem and writes the approach map and the first lines of "What we know".
+5. **Iterate.** Pick the next approach from the map, make one change, measure three times, run the gate, keep or revert, and update the journal. The journal entry is opened before the change and closed before the next iteration, so a run that dies half-way can be picked up.
+6. **Stop and report.** On target, on budget, on a plateau, or on anything outside the boundaries. You get the baseline, the result, what was kept, what was reverted, the tradeoffs it left for you to decide, and the lessons file.
+
+After intake and preflight it does not stop to ask. It interrupts only for a boundary breach, a gate failure it can't fix, a plateau, or the budget running out.
+
+## Why you can trust the result: the gate
 
 Tell an agent to "keep going until the build is under 60 seconds" and it will get there. The easy way to get there is to do less: skip a step, cache something it shouldn't, return partial output. The number improves, the output gets worse, and the agent reports success.
 
-This skill is built to prevent that. A change is kept only if it improves a measurement the agent can't invent **and** passes a quality gate that was frozen before the first change.
+So a change is kept only if it improves a measurement the agent can't invent **and** passes a quality gate that was fixed before the first change. In our test run, the fastest result was the wrong one:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/example-run-dark.svg">
@@ -26,31 +55,15 @@ The niche is narrow: **improve one number, under a quality gate that is fixed be
 
 It is not for delivering features, for open-ended goals, or for a skill that rewrites itself. If the work has no number, use something else.
 
-If you have used an autoresearch-style loop, where an agent proposes a change, measures and repeats, this adds four things on top: a gate the loop can add to but never weaken, a noise floor so that luck isn't counted as a gain, holdout inputs the loop never tunes against, and a grader that sees only the checklist and the output.
+If you have used an autoresearch-style loop, where an agent proposes a change, measures and repeats, this adds a survey and a rotation through approaches, plus four safeguards: a gate the loop can add to but never weaken, a noise floor so that luck isn't counted as a gain, holdout inputs the loop never tunes against, and a grader that sees only the checklist and the output.
 
-It is also not a knowledge system. Compound-engineering setups carry lessons from one task to the next. The journal here belongs to one task and one number, and ends when the loop stops.
-
-## What it does
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/phases-dark.svg">
-  <img src="assets/phases-light.svg" alt="The five phases: intake, preflight, baseline, iterate, stop and report. Inside one iteration: research, one change, measure three times, gate, then keep or revert, with the journal read at the start and written at the end." width="920">
-</picture>
-
-
-1. **Intake.** It interviews you before touching anything: the task, a metric that is a number, the command that measures it, a target, a budget, what "quality" means, and what is off limits. If your goal can't be measured, it says this is the wrong tool and stops.
-2. **Preflight.** It proves the prerequisites: a clean git state on its own branch, a measurement that runs, a gate that runs, a rollback that works, permissions that won't prompt at 3am, and working web search. It does not start with a failed check.
-3. **Baseline.** Five runs, median and spread. The spread is the noise floor. The baseline output becomes the reference the gate compares against.
-4. **Iterate.** Research how others solved the largest remaining cost, make one change, measure three times, run the gate, keep or revert, and write it all in a journal. The journal entry is opened before the change and closed before the next iteration, so a run that dies half-way can be picked up. A failed approach is not repeated; one stated variation of it is allowed.
-5. **Stop and report.** On target, on budget, on a plateau, or on anything outside the boundaries. You get the baseline, the result, what was kept, what was reverted, and the tradeoffs it left for you to decide.
-
-After intake and preflight it does not stop to ask. It interrupts only for a boundary breach, a gate failure it can't fix, a plateau, or the budget running out.
+It compounds knowledge, but narrowly. Compound-engineering setups carry lessons across every kind of task in a codebase. Ratchet learns about one system and the numbers you point it at: the journal belongs to one run, and the lessons file carries over to the next run on the same project.
 
 ## Install
 
 ```sh
-git clone https://github.com/avinoamMO/gated-loop.git
-cp -r gated-loop/skills/gated-loop ~/.claude/skills/
+git clone https://github.com/avinoamMO/ratchet.git
+cp -r ratchet/skills/ratchet ~/.claude/skills/
 ```
 
 To install it for one project only, copy it to `.claude/skills/` in that project instead.
@@ -60,7 +73,7 @@ To install it for one project only, copy it to `.claude/skills/` in that project
 In an interactive Claude Code session, type:
 
 ```
-/gated-loop test suite under 60 seconds
+/ratchet test suite under 60 seconds
 ```
 
 The skill sets `disable-model-invocation: true`, so Claude never starts it on its own. It runs only when you type the command.
@@ -70,13 +83,13 @@ The skill sets `disable-model-invocation: true`, so Claude never starts it on it
 The repository ships a small, slow program to try it on: [`examples/report-build`](examples/report-build). It needs Python 3 and nothing else. The skill needs a git repository with nothing uncommitted, so copy the folder out first:
 
 ```sh
-cp -r gated-loop/examples/report-build ~/report-build && cd ~/report-build
+cp -r ratchet/examples/report-build ~/report-build && cd ~/report-build
 git init -q && git add -A && git commit -qm "start"
 claude
 ```
 
 ```
-/gated-loop make the report build under 1 second without changing the report
+/ratchet make the report build under 1 second without changing the report
 ```
 
 You will be asked for whatever is missing. The example's [README](examples/report-build/README.md) has answers you can paste. The contract you end up agreeing to looks like this:
@@ -90,7 +103,7 @@ You will be asked for whatever is missing. The example's [README](examples/repor
 - Tuning input: data/catalog.json. Holdouts: data/holdout-small.json, data/holdout-wide.json
 - Quality gate: same item count; same items; same price and rating for every item;
   same sections and averages; no placeholder text; report not truncated.
-- Environment: local, on branch gated-loop/report-build. Nothing is deployed.
+- Environment: local, on branch ratchet/report-build. Nothing is deployed.
 - Rollback: git revert --no-edit <iteration commit>
 - Paths the loop may change: build.py
 - Off-limits: the data files; what the rating lookup returns.
@@ -99,11 +112,11 @@ You will be asked for whatever is missing. The example's [README](examples/repor
 
 The gate is what makes this safe. Without "same price and rating for every item", the fastest build is one that makes the ratings up.
 
-The same shape works for a test suite (`/gated-loop test suite under 60 seconds`). There the gate is: same number of tests collected, same tests passing, no tests skipped. Without it, the fastest test suite is an empty one.
+The same shape works for a test suite (`/ratchet test suite under 60 seconds`). There the gate is: same number of tests collected, same tests passing, no tests skipped. Without it, the fastest test suite is an empty one.
 
 ## One real run
 
-We ran the skill on the example project. The files it produced are in [`examples/report-build-run`](examples/report-build-run), unedited: the journal, the gate script, and both diffs.
+We ran an earlier version of the skill on the example project, to test the gate. The files it produced are in [`examples/report-build-run`](examples/report-build-run): the journal, the gate script, and both diffs. Only the skill's name has been changed in them.
 
 - **Baseline:** five runs, median 2.96 s, spread 2.93 to 2.99 s. So the noise floor was 0.06 s. Of the 2.96 s, 2.61 s was the rating lookups.
 - **Iteration 1, rejected.** A cache in front of the lookup. Median 0.41 s, seven times faster. The gate failed it: 58 of 60 ratings no longer matched the baseline, because the cache key was too coarse and different items shared one rating. Reverted.
@@ -130,13 +143,36 @@ What this does and doesn't show:
 - Learned: the cache key was too coarse, so every SKU shared one rating.
 ```
 
+## A second run: the survey, the map and the lessons
+
+After adding the survey, "What we know" and the lessons file, we ran the skill again on a fresh copy of the same project, with a harder target (under 0.2 s) and a rule that the 0.04 s wait per lookup may not be touched. The journal and lessons file are in [`examples/report-build-run-2`](examples/report-build-run-2), unedited.
+
+| | Median | Method family | Gate |
+|---|---|---|---|
+| Baseline | 2.97 s | | reference |
+| Iteration 1: one thread per item for the lookups | 0.42 s | run in parallel | 6 of 6, kept |
+| Iteration 2: remove a 0.3 s sleep that did nothing | 0.08 s | remove work | 6 of 6, kept |
+
+Both holdouts ended at 0.08 s with the gate passing.
+
+- **Approach map:** written after the baseline, before any change. Six approaches in four families, each with a source and an expected gain.
+- **What we know:** five lines after the survey, seven after iteration 1, eight at the stop. We checked this in the journal's git history, not in the agent's report. One line from the survey: the thread pool's default size would have run the lookups in five waves and missed the target, so the pool was sized to the item count on the first try.
+- **Lessons picked up:** a second agent was started on the same project with a different goal ("use less memory"). It found the lessons file on the earlier run's branch, opened its first message with what it was carrying over, proposed reusing the gate, and warned that the thread pool from the last run might raise memory.
+
+What this run does not show:
+
+- **No source was opened and read.** The test agent had web search but no tool for opening pages. It marked all three sources `not read` in the journal, as the skill requires, and worked from search snippets and the code. So the survey's reading step is untested.
+- The gate was graded by commands only. The test agents can't start the independent grader.
+- Nothing failed in this run, so it shows rotation between two families but not recovery after a failure. The first run shows that.
+- The agent removed a sleep whose comment gave a reason ("template engine warm-up") after finding no template engine in the code, and asked the user to confirm afterwards. You may prefer that it flags such a case and leaves it in.
+
 We also tested the rest of the protocol with fresh agents on copies of this project: intake on a vague goal and on a goal with no number, preflight with uncommitted changes, a run killed in the middle of an iteration and resumed by a new agent, a one-iteration budget, and a plateau. Each behaved as the skill describes. Two of those tests used a journal we prepared by hand (the plateau, and one of two resume tests).
 
-Not tested yet: starting it by typing the `/gated-loop` command (the test agents were handed the skill file directly), context compaction during a long run, and a run under a real unattended permission mode.
+Not tested yet: the survey opening and reading full pages, starting it by typing the `/ratchet` command (the test agents were handed the skill file directly), context compaction during a long run, and a run under a real unattended permission mode.
 
 ## What it costs
 
-A loop is slower and more expensive than making one change yourself. Each iteration costs three measurement runs, one gate run, a grader subagent, a web search and the agent's reading of the journal, on top of the change itself. If one measurement takes ten minutes, an iteration takes more than half an hour.
+A loop is slower and more expensive than making one change yourself. The survey costs a handful of searches and page reads up front. Each iteration then costs three measurement runs, one gate run, a grader subagent, a web search and the agent's reading of the journal, on top of the change itself. If one measurement takes ten minutes, an iteration takes more than half an hour.
 
 We haven't measured token use, so we won't quote a figure. Set the budget in iterations and hours at intake, and the loop stops when either runs out.
 
@@ -154,7 +190,7 @@ The skill is a protocol that one Claude Code session follows. It is not a schedu
 - `dontAsk` mode denies anything that isn't pre-approved, so a missing rule fails fast and doesn't hang.
 - `bypassPermissions` skips all prompts. The docs say to use it only inside a container or VM where damage isn't possible. Don't use it on a machine you care about.
 
-**Keeping the session alive.** The loop runs inside one interactive session, started by you, because intake needs your answers. The machine has to stay awake (`caffeinate -i` on macOS, `systemd-inhibit` on Linux), and over SSH the session should run inside `tmux` or `screen`. If the session ends, nothing is lost: the journal is on disk. Start Claude Code again in the project (`claude --continue` reopens the last conversation) and say "resume the gated loop at `.gated-loop/<slug>/journal.md`".
+**Keeping the session alive.** The loop runs inside one interactive session, started by you, because intake needs your answers. The machine has to stay awake (`caffeinate -i` on macOS, `systemd-inhibit` on Linux), and over SSH the session should run inside `tmux` or `screen`. If the session ends, nothing is lost: the journal is on disk. Start Claude Code again in the project (`claude --continue` reopens the last conversation) and say "resume the ratchet run at `.ratchet/<slug>/journal.md`".
 
 **Session length.** Long sessions have their context compacted automatically. The skill tells the agent to re-read the skill and the journal's contract after every compaction, and never to rebuild the contract from memory. The agent has no clock, so the hour budget is checked by running `date -u` at each iteration. Set the budget in iterations as well as hours.
 
@@ -175,15 +211,20 @@ Because the skill can't be started by the model, it also can't be used as the pr
 - **Noise floor**: the spread between repeated runs of unchanged code. A gain smaller than this is not a gain.
 - **Tuning input**: the fixed input every benchmark run uses.
 - **Holdout**: two or three different inputs that are never tuned against, run before the loop may declare success.
-- **Journal**: the file the loop reads before every iteration and writes during it. It is the loop's memory.
+- **Journal**: the file the loop reads before every iteration and writes during it. It is the loop's memory for one run.
+- **Approach map**: the list of candidate approaches from the survey, grouped by method family, each with a source.
+- **Method family**: a kind of approach, such as caching, running in parallel or removing work.
+- **What we know**: the journal's running list of findings about your system.
+- **Lessons file**: `.ratchet/lessons.md`, written at the stop and read by the next run on the same project.
 - **Independent grader**: a fresh subagent that is given only the gate checklist, the reference output and the new output. Where one can't be started, the gate runs by commands only and the final report says so.
 - **Flagged list**: changes that would trade quality for the metric. The loop doesn't take them; you decide.
 
 ## Files
 
-- `skills/gated-loop/SKILL.md`: the skill, including the journal skeleton.
+- `skills/ratchet/SKILL.md`: the skill, including the journal skeleton.
 - `examples/report-build/`: a small slow program to try the skill on.
-- `examples/report-build-run/`: the journal, gate script and diffs from one real run on it.
+- `examples/report-build-run/`: the journal, gate script and diffs from the first run on it (the gate test).
+- `examples/report-build-run-2/`: the journal and lessons file from the second run (survey, approach map, What we know).
 - `assets/`: the diagrams in this README.
 
 ## Licence

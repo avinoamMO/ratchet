@@ -1,21 +1,21 @@
-# Gated loop journal: catalog report build time
+# Ratchet journal: catalog report build time
 
 ## Contract
 - Task: make the catalog report build faster without changing the report.
 - Metric (start event → stop event): user runs the build command → command exits with dist/report.md written. Wall-clock seconds.
-- Measurement command: `.gated-loop/report-build/bench.sh <runs> data/catalog.json dist/report.md` (wraps `/usr/bin/time -p python3 build.py …`, reads the `real` line)
+- Measurement command: `.ratchet/report-build/bench.sh <runs> data/catalog.json dist/report.md` (wraps `/usr/bin/time -p python3 build.py …`, reads the `real` line)
 - Target: median under 1.0s
 - Budget: 6 iterations / 1 hour / no spend
 - Tuning input: data/catalog.json
 - Holdout inputs: data/holdout-small.json, data/holdout-wide.json
-- Environment: local only, branch gated-loop/report-build. Nothing is deployed.
+- Environment: local only, branch ratchet/report-build. Nothing is deployed.
 - Rollback command and trigger: `git revert --no-edit <iteration commit>`; on a gate failure or a gain inside the noise.
 - Shared limits: none
 - Off-limits levers: do not change the data files; do not change what lookup_rating returns for a SKU.
 - Research: web search
 
 ## Quality gate (frozen 2026-12-28; items may be added, never weakened)
-Command: `python3 .gated-loop/report-build/gate.py <reference> <candidate>`. The `Generated:` line is expected to differ.
+Command: `python3 .ratchet/report-build/gate.py <reference> <candidate>`. The `Generated:` line is expected to differ.
 | # | Item | Baseline value |
 |---|---|---|
 | 1 | Item count equals baseline | Items: 60 |
@@ -28,7 +28,7 @@ Command: `python3 .gated-loop/report-build/gate.py <reference> <candidate>`. The
 ## Preflight
 | Check | Result | Evidence |
 |---|---|---|
-| Safe place to work | pass | git repo, 0 uncommitted changes, branch gated-loop/report-build created |
+| Safe place to work | pass | git repo, 0 uncommitted changes, branch ratchet/report-build created |
 | Measurement runs | pass | real 2.94 |
 | Gate runs | pass | 6/6 against current output |
 | Rollback works | pass | throwaway commit reverted, tree identical, real 2.96 |

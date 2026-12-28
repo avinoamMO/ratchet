@@ -1,6 +1,6 @@
 # One real run of the skill on the example project
 
-These are the files an agent produced while following the skill on [`../report-build`](../report-build), copied here unedited.
+These are the files an agent produced while following an earlier version of the skill on [`../report-build`](../report-build). The only edit is the skill's name, which changed after the run, so paths that read `.ratchet/` were written under the old name. That version had no survey phase, so this journal has no approach map and no "What we know" section.
 
 | | Median build time | Gate |
 |---|---|---|
