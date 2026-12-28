@@ -161,14 +161,14 @@ Both holdouts ended at 0.08 s with the gate passing.
 
 What this run does not show:
 
-- **No source was opened and read.** The test agent had web search but no tool for opening pages. It marked all three sources `not read` in the journal, as the skill requires, and worked from search snippets and the code. So the survey's reading step is untested.
+- **In the run itself, no source was opened and read.** The test agent had web search but no tool for opening pages. It marked all three sources `not read` in the journal, as the skill requires, and worked from search snippets and the code. We then ran the Survey phase once more in a session that could open pages: three pages opened (one of them only as a summary), and four of the seven approaches on the resulting map came from page content, such as the thread pool's default size from the Python documentation. That is in [`survey-with-fetch.md`](examples/report-build-run-2/survey-with-fetch.md). It was run by the session that wrote the skill, not by a fresh agent, and it stops after the survey.
 - The gate was graded by commands only. The test agents can't start the independent grader.
 - Nothing failed in this run, so it shows rotation between two families but not recovery after a failure. The first run shows that.
 - The agent removed a sleep whose comment gave a reason ("template engine warm-up") after finding no template engine in the code, and asked the user to confirm afterwards. You may prefer that it flags such a case and leaves it in.
 
 We also tested the rest of the protocol with fresh agents on copies of this project: intake on a vague goal and on a goal with no number, preflight with uncommitted changes, a run killed in the middle of an iteration and resumed by a new agent, a one-iteration budget, and a plateau. Each behaved as the skill describes. Two of those tests used a journal we prepared by hand (the plateau, and one of two resume tests).
 
-Not tested yet: the survey opening and reading full pages, starting it by typing the `/ratchet` command (the test agents were handed the skill file directly), context compaction during a long run, and a run under a real unattended permission mode.
+Not tested yet: a fresh agent doing the survey with pages opened and then iterating from that map, starting it by typing the `/ratchet` command (the test agents were handed the skill file directly), context compaction during a long run, and a run under a real unattended permission mode.
 
 ## What it costs
 
@@ -224,7 +224,7 @@ Because the skill can't be started by the model, it also can't be used as the pr
 - `skills/ratchet/SKILL.md`: the skill, including the journal skeleton.
 - `examples/report-build/`: a small slow program to try the skill on.
 - `examples/report-build-run/`: the journal, gate script and diffs from the first run on it (the gate test).
-- `examples/report-build-run-2/`: the journal and lessons file from the second run (survey, approach map, What we know).
+- `examples/report-build-run-2/`: the journal and lessons file from the second run (survey, approach map, What we know), plus the survey run once with pages opened.
 - `assets/`: the diagrams in this README.
 
 ## Licence
