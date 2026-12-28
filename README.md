@@ -55,7 +55,7 @@ The niche is narrow: **improve one number, under a quality gate that is fixed be
 
 It is not for delivering features, for open-ended goals, or for a skill that rewrites itself. If the work has no number, use something else.
 
-If you have used an autoresearch-style loop, where an agent proposes a change, measures and repeats, this adds a survey and a rotation through approaches, plus four safeguards: a gate the loop can add to but never weaken, a noise floor so that luck isn't counted as a gain, holdout inputs the loop never tunes against, and a grader that sees only the checklist and the output.
+If you have used an autoresearch-style loop, where an agent proposes a change, measures and repeats, this adds a survey and a rotation through approaches, plus four safeguards: a gate the loop can add to but never weaken, a noise floor so that luck isn't counted as a gain, holdout inputs the loop never tunes against, and a grader that sees only the checklist, the reference output and the new output.
 
 It compounds knowledge, but narrowly. Compound-engineering setups carry lessons across every kind of task in a codebase. Ratchet learns about one system and the numbers you point it at: the journal belongs to one run, and the lessons file carries over to the next run on the same project.
 
@@ -95,6 +95,7 @@ claude
 You will be asked for whatever is missing. The example's [README](examples/report-build/README.md) has answers you can paste. The contract you end up agreeing to looks like this:
 
 ```markdown
+- Slug: report-build
 - Task: make the catalog report build faster without changing the report.
 - Metric: seconds from running the build command to it exiting with the report written.
 - Measurement command: /usr/bin/time -p python3 build.py data/catalog.json dist/report.md
@@ -105,6 +106,7 @@ You will be asked for whatever is missing. The example's [README](examples/repor
   same sections and averages; no placeholder text; report not truncated.
 - Environment: local, on branch ratchet/report-build. Nothing is deployed.
 - Rollback: git revert --no-edit <iteration commit>
+- Shared limits: none
 - Paths the loop may change: build.py
 - Off-limits: the data files; what the rating lookup returns.
 - Research: web search
@@ -127,7 +129,7 @@ What this does and doesn't show:
 
 - The project is small and was built for testing the skill. It is not a production system.
 - The bad change in iteration 1 was planted by us, to check that the gate rejects a faster, wrong result. An agent left alone might not have made that mistake, or might have made a subtler one.
-- The entry for a rejected change is the useful part. This is what the journal recorded:
+- The entry for a rejected change is the useful part. This is the journal entry, shortened:
 
 ```markdown
 ## Iteration 1
@@ -156,17 +158,17 @@ After adding the survey, "What we know" and the lessons file, we ran the skill a
 Both holdouts ended at 0.08 s with the gate passing.
 
 - **Approach map:** written after the baseline, before any change. Six approaches in four families, each with a source and an expected gain.
-- **What we know:** five lines after the survey, seven after iteration 1, eight at the stop. We checked this in the journal's git history, not in the agent's report. One line from the survey: the thread pool's default size would have run the lookups in five waves and missed the target, so the pool was sized to the item count on the first try.
+- **What we know:** five lines after the survey, seven after iteration 1, eight at the stop. We checked this in the test project's git history, not in the agent's report. The repository holds only the final journal, so you can verify the eight. One line from the survey: the thread pool's default size would have run the lookups in five waves and missed the target, so the pool was sized to the item count on the first try.
 - **Lessons picked up:** a second agent was started on the same project with a different goal ("use less memory"). It found the lessons file on the earlier run's branch, opened its first message with what it was carrying over, proposed reusing the gate, and warned that the thread pool from the last run might raise memory.
 
 What this run does not show:
 
-- **In the run itself, no source was opened and read.** The test agent had web search but no tool for opening pages. It marked all three sources `not read` in the journal, as the skill requires, and worked from search snippets and the code. We then ran the Survey phase once more in a session that could open pages: three pages opened (one of them only as a summary), and four of the seven approaches on the resulting map came from page content, such as the thread pool's default size from the Python documentation. That is in [`survey-with-fetch.md`](examples/report-build-run-2/survey-with-fetch.md). It was run by the session that wrote the skill, not by a fresh agent, and it stops after the survey.
+- **In the run itself, no source was opened and read.** The test agent had web search but no tool for opening pages. It marked all three sources `not read` in the journal, as the skill requires, and worked from search snippets and the code. We then ran the Survey phase once more in a session that could open pages: three pages opened (one of them only as a summary), and four of the six approaches on the resulting map came from page content, such as the thread pool's default size from the Python documentation. That is in [`survey-with-fetch.md`](examples/report-build-run-2/survey-with-fetch.md). It was run by the session that wrote the skill, not by a fresh agent, and it stops after the survey.
 - The gate was graded by commands only. The test agents can't start the independent grader.
 - Nothing failed in this run, so it shows rotation between two families but not recovery after a failure. The first run shows that.
 - The agent removed a sleep whose comment gave a reason ("template engine warm-up") after finding no template engine in the code, and asked the user to confirm afterwards. We have since tightened the skill: a wait with any stated reason is flagged for you and left in, even when the reason looks wrong. Under that rule this run would have stopped at 0.42 s with the sleep on the flagged list.
 
-We also tested the rest of the protocol with fresh agents on copies of this project: intake on a vague goal and on a goal with no number, preflight with uncommitted changes, a run killed in the middle of an iteration and resumed by a new agent, a one-iteration budget, and a plateau. Each behaved as the skill describes. Two of those tests used a journal we prepared by hand (the plateau, and one of two resume tests).
+We also tested the rest of the protocol with fresh agents on copies of this project: intake on a vague goal and on a goal with no number, preflight with uncommitted changes, a run killed in the middle of an iteration and resumed by a new agent, a one-iteration budget, and a plateau. Each behaved as the skill describes. The transcripts of these tests, and of the lessons pickup above, are not in the repository; only the two journals, the lessons file and the survey are. Two of those tests used a journal we prepared by hand (the plateau, and one of two resume tests).
 
 Not tested yet: a fresh agent doing the survey with pages opened and then iterating from that map, starting it by typing the `/ratchet` command (the test agents were handed the skill file directly), context compaction during a long run, and a run under a real unattended permission mode.
 

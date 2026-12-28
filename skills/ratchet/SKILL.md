@@ -20,7 +20,7 @@ The run has six phases. Do them in order. Do not skip one because the task looks
 5. Iterate: research, one change, measure, gate, keep or revert, journal.
 6. Stop and report, and write the lessons file.
 
-The journal lives at `.ratchet/<slug>/journal.md` in the project root, where `<slug>` is a short name you choose for the task and state in the contract. Reference outputs live next to it in `.ratchet/<slug>/reference/`. Lessons that outlive one run live at `.ratchet/lessons.md`, one file for the whole project. Every later step uses these paths.
+The journal lives at `.ratchet/<slug>/journal.md` in the project root, where `<slug>` is a short name you choose for the task and state in the contract. Reference outputs live next to it in `.ratchet/<slug>/reference/`, and each iteration's output in `.ratchet/<slug>/candidates/`. Lessons that outlive one run live at `.ratchet/lessons.md`, one file for the whole project. Every later step uses these paths.
 
 ## Phase 1: Intake
 
@@ -59,10 +59,10 @@ Run the checks in order. If one fails, still run the later checks that change no
 3. **Gate runs.** Write each gate item from the contract as a command or script under `.ratchet/<slug>/`, and run every one once now. There is no reference output yet, so compare the current output with itself: this proves the commands run, not that anything passes later. Each must run and pass. A gate item that fails before any change is recorded as pre-existing: it does not block, and it may not get worse.
 4. **Rollback works.** On the loop branch, commit a throwaway change, undo it with the contract's rollback command, and confirm the tree and the measurement are back to where they were.
 5. **Permissions for an unattended run.** List every kind of command the loop will need: the measurement, the gate, git commit and revert, any build or deploy, web search. Run each kind once now while the user is present. If one stops for approval, tell the user which rule would allow it and wait until it runs without a prompt. A command that will prompt at 3am ends the run.
-6. **Research works.** Run one real web search about the task and write the title and source of one useful result into the journal. If a fetch tool is available and the project's rules permit it, open that result too. If search is unavailable or forbidden here, tell the user and ask for one of: reading material (files, docs, links they paste), or permission to proceed on code analysis alone. Record their answer in the contract.
-7. **Clock.** Run `date -u` and write the start time in the journal. You have no sense of time; the budget is checked against the clock. Every time you write in the journal comes from `date -u` run at that moment, so all times are in one zone and none is a guess.
+6. **Research works.** Run one real web search about the task and note the title and source of one useful result. If a fetch tool is available and the project's rules permit it, open that result too. If search is unavailable or forbidden here, tell the user and ask for one of: reading material (files, docs, links they paste), or permission to proceed on code analysis alone. Record their answer in the contract.
+7. **Clock.** Run `date -u` and note the start time. You have no sense of time; the budget is checked against the clock. Every time you write in the journal comes from `date -u` run at that moment, so all times are in one zone and none is a guess.
 
-When every check has passed, create the journal from the skeleton at the end of this file, fill in the contract and the preflight results, and commit it. If intake read a lessons file from another branch, copy it to `.ratchet/lessons.md` in the same commit. If preflight failed, there is no journal yet: the report to the user is the record.
+When every check has passed, create the journal from the skeleton at the end of this file, fill in the contract and the preflight results (including the search result from check 6 and the start time from check 7), and commit it. If intake read a lessons file from another branch, copy it to `.ratchet/lessons.md` in the same commit. If preflight failed, there is no journal yet: the report to the user is the record.
 
 ## Phase 3: Baseline
 
@@ -111,7 +111,7 @@ Repeat until a stop condition in Phase 6 is met. Do not end your turn between it
 
 Stop when any of these is true:
 
-- The target is met: median of three cold runs on the tuning input, gate passing, and each holdout input run once with its gate passing. A target hit with a failing gate is not hit.
+- The target is met: median of three runs on the tuning input, in the same cold or warm state as the baseline, gate passing, and each holdout input run once with its gate passing. A target hit with a failing gate is not hit.
 - The budget is spent (iterations, hours by `date -u`, or money).
 - Plateau: three iterations in a row gained less than the noise floor.
 - Two predictions in a row missed by more than a factor of two. Your model of the system is wrong; stop and say so.
@@ -248,6 +248,7 @@ Copy this to `.ratchet/<slug>/journal.md`.
 
 ## State at stop
 - Why stopped:
+- Final numbers: tuning input median … (min–max …) · holdouts: <input> = … (each) · gate …
 - Best commit:
 - Open ideas:
 - Next step:
