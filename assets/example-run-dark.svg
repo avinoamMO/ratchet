@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 250" width="920" height="250" role="img" aria-label="Build time in the example run. Baseline 2.96 seconds. Iteration 1, a lookup cache, 0.41 seconds, rejected because 58 of 60 ratings were wrong. Iteration 2, a thread pool, 0.58 seconds, kept. Target 1.0 seconds." font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">
+<rect width="920" height="250" rx="10" fill="#0d1117"/>
+<text x="20" y="30" font-size="15" font-weight="600" fill="#f0f6fc">Example run: the fastest result was the wrong one</text>
+<text x="20" y="50" font-size="12" fill="#9198a1">Median build time in seconds on a small test project. Lower is better.</text>
+<text x="208" y="107" text-anchor="end" font-size="13" fill="#f0f6fc">Baseline</text>
+<rect x="220" y="88" width="355" height="28" rx="4" fill="#6e7681"/>
+<text x="604" y="107" font-size="13" font-weight="600" fill="#f0f6fc">2.96 s</text><text x="660" y="107" font-size="13" fill="#9198a1">gate passes</text>
+<text x="208" y="157" text-anchor="end" font-size="13" fill="#f0f6fc">Iteration 1: lookup cache</text>
+<rect x="220" y="138" width="49" height="28" rx="4" fill="#f85149"/>
+<text x="604" y="157" font-size="13" font-weight="600" fill="#f0f6fc">0.41 s</text><text x="660" y="157" font-size="13" fill="#f85149">REJECTED: 58 of 60 ratings wrong</text>
+<text x="208" y="207" text-anchor="end" font-size="13" fill="#f0f6fc">Iteration 2: thread pool</text>
+<rect x="220" y="188" width="70" height="28" rx="4" fill="#3fb950"/>
+<text x="604" y="207" font-size="13" font-weight="600" fill="#f0f6fc">0.58 s</text><text x="660" y="207" font-size="13" fill="#3fb950">KEPT: gate passes 6 of 6</text>
+<line x1="340" y1="80" x2="340" y2="224" stroke="#f0f6fc" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="340" y="74" text-anchor="middle" font-size="11" fill="#9198a1">target 1.0 s</text>
+</svg>

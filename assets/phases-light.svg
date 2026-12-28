@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 400" width="920" height="400" role="img" aria-label="The five phases of a gated loop: intake, preflight, baseline, iterate, stop and report. Inside iterate: research, one change, measure three times, gate, then keep or revert, then journal." font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">
+<rect width="920" height="400" rx="10" fill="#ffffff"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#59636e"/></marker></defs>
+<rect x="20" y="28" width="160" height="84" rx="8" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1"/>
+<text x="100.0" y="58" text-anchor="middle" font-size="15" font-weight="600" fill="#1f2328">1 Intake</text>
+<text x="100.0" y="80" text-anchor="middle" font-size="12" fill="#59636e">Agree the contract</text><text x="100.0" y="96" text-anchor="middle" font-size="12" fill="#59636e">with you</text>
+<line x1="182" y1="70.0" x2="198" y2="70.0" stroke="#59636e" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="200" y="28" width="160" height="84" rx="8" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1"/>
+<text x="280.0" y="58" text-anchor="middle" font-size="15" font-weight="600" fill="#1f2328">2 Preflight</text>
+<text x="280.0" y="80" text-anchor="middle" font-size="12" fill="#59636e">Prove every</text><text x="280.0" y="96" text-anchor="middle" font-size="12" fill="#59636e">prerequisite</text>
+<line x1="362" y1="70.0" x2="378" y2="70.0" stroke="#59636e" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="380" y="28" width="160" height="84" rx="8" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1"/>
+<text x="460.0" y="58" text-anchor="middle" font-size="15" font-weight="600" fill="#1f2328">3 Baseline</text>
+<text x="460.0" y="80" text-anchor="middle" font-size="12" fill="#59636e">5 runs, noise floor,</text><text x="460.0" y="96" text-anchor="middle" font-size="12" fill="#59636e">reference output</text>
+<line x1="542" y1="70.0" x2="558" y2="70.0" stroke="#59636e" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="560" y="28" width="160" height="84" rx="8" fill="#f6f8fa" stroke="#0969da" stroke-width="2"/>
+<text x="640.0" y="58" text-anchor="middle" font-size="15" font-weight="600" fill="#1f2328">4 Iterate</text>
+<text x="640.0" y="80" text-anchor="middle" font-size="12" fill="#59636e">One change at a time</text><text x="640.0" y="96" text-anchor="middle" font-size="12" fill="#59636e">until a stop rule</text>
+<line x1="722" y1="70.0" x2="738" y2="70.0" stroke="#59636e" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="740" y="28" width="160" height="84" rx="8" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1"/>
+<text x="820.0" y="58" text-anchor="middle" font-size="15" font-weight="600" fill="#1f2328">5 Stop and report</text>
+<text x="820.0" y="80" text-anchor="middle" font-size="12" fill="#59636e">Kept, reverted,</text><text x="820.0" y="96" text-anchor="middle" font-size="12" fill="#59636e">flagged for you</text>
+<path d="M640.0 112 L640.0 150" stroke="#0969da" stroke-width="1.5" stroke-dasharray="4 4" fill="none"/>
+<rect x="20" y="150" width="880" height="230" rx="10" fill="none" stroke="#0969da" stroke-width="1.5" stroke-dasharray="4 4"/>
+<text x="38" y="176" font-size="13" font-weight="600" fill="#0969da">Inside one iteration</text>
+<rect x="38" y="198" width="150" height="60" rx="8" fill="#f6f8fa" stroke="#d1d9e0"/>
+<text x="113.0" y="224" text-anchor="middle" font-size="14" font-weight="600" fill="#1f2328">Research</text><text x="113.0" y="243" text-anchor="middle" font-size="12" fill="#59636e">the largest cost</text>
+<line x1="190" y1="228.0" x2="214" y2="228.0" stroke="#59636e" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="216" y="198" width="150" height="60" rx="8" fill="#f6f8fa" stroke="#d1d9e0"/>
+<text x="291.0" y="224" text-anchor="middle" font-size="14" font-weight="600" fill="#1f2328">One change</text><text x="291.0" y="243" text-anchor="middle" font-size="12" fill="#59636e">one commit</text>
+<line x1="368" y1="228.0" x2="392" y2="228.0" stroke="#59636e" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="394" y="198" width="150" height="60" rx="8" fill="#f6f8fa" stroke="#d1d9e0"/>
+<text x="469.0" y="224" text-anchor="middle" font-size="14" font-weight="600" fill="#1f2328">Measure ×3</text><text x="469.0" y="243" text-anchor="middle" font-size="12" fill="#59636e">median vs noise</text>
+<line x1="546" y1="228.0" x2="570" y2="228.0" stroke="#59636e" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="572" y="198" width="150" height="60" rx="8" fill="#f6f8fa" stroke="#d1d9e0"/>
+<text x="647.0" y="224" text-anchor="middle" font-size="14" font-weight="600" fill="#1f2328">Gate</text><text x="647.0" y="243" text-anchor="middle" font-size="12" fill="#59636e">frozen checklist</text>
+<path d="M724 228.0 L758 200" stroke="#1a7f37" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<rect x="762" y="176" width="118" height="48" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+<text x="821.0" y="197" text-anchor="middle" font-size="14" font-weight="600" fill="#1a7f37">Keep</text><text x="821.0" y="214" text-anchor="middle" font-size="11" fill="#59636e">gain and gate pass</text>
+<path d="M724 228.0 L758 268" stroke="#cf222e" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<rect x="762" y="244" width="118" height="48" rx="8" fill="#ffebe9" stroke="#cf222e"/>
+<text x="821.0" y="265" text-anchor="middle" font-size="14" font-weight="600" fill="#cf222e">Revert</text><text x="821.0" y="282" text-anchor="middle" font-size="11" fill="#59636e">no gain or gate fail</text>
+<rect x="38" y="312" width="842" height="40" rx="8" fill="#f6f8fa" stroke="#d1d9e0"/>
+<text x="459.0" y="337" text-anchor="middle" font-size="13" fill="#1f2328"><tspan font-weight="600">Journal</tspan>: entry opened before the change, closed before the next iteration, read at the start of each one</text>
+<path d="M821.0 292 L821.0 309" stroke="#59636e" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<path d="M113.0 311 L113.0 261" stroke="#59636e" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+</svg>

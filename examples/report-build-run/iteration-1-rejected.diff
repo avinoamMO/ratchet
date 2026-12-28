@@ -1,0 +1,31 @@
+commit 0be6cd02c81666907dfdb4e06cb1b8eb374d0c27
+Author: test <test@example.com>
+Date:   Mon Dec 28 15:07:48 2026 +0200
+
+    iteration 1: cache rating lookups
+
+diff --git a/build.py b/build.py
+index 4603cd3..47d2249 100644
+--- a/build.py
++++ b/build.py
+@@ -23,9 +23,19 @@ def dedupe(records):
+     return out
+ 
+ 
++_rating_cache = {}
++
++
++def cached_rating(sku):
++    key = sku[:7]  # normalised SKU family
++    if key not in _rating_cache:
++        _rating_cache[key] = lookup_rating(sku)
++    return _rating_cache[key]
++
++
+ def enrich(records):
+     for r in records:
+-        r["rating"] = lookup_rating(r["id"])
++        r["rating"] = cached_rating(r["id"])
+     return records
+ 
+ 

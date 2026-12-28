@@ -1,0 +1,68 @@
+[
+ {
+  "id": "SKU-20003",
+  "name": "Item 3",
+  "category": "audio",
+  "price": 305.37
+ },
+ {
+  "id": "SKU-20007",
+  "name": "Item 7",
+  "category": "video",
+  "price": 253.52
+ },
+ {
+  "id": "SKU-20000",
+  "name": "Item 0",
+  "category": "audio",
+  "price": 50.33
+ },
+ {
+  "id": "SKU-20009",
+  "name": "Item 9",
+  "category": "video",
+  "price": 235.12
+ },
+ {
+  "id": "SKU-20005",
+  "name": "Item 5",
+  "category": "video",
+  "price": 402.82
+ },
+ {
+  "id": "SKU-20001",
+  "name": "Item 1",
+  "category": "video",
+  "price": 418.57
+ },
+ {
+  "id": "SKU-20004",
+  "name": "Item 4",
+  "category": "audio",
+  "price": 499.86
+ },
+ {
+  "id": "SKU-20002",
+  "name": "Item 2",
+  "category": "video",
+  "price": 129.53
+ },
+ {
+  "id": "SKU-20008",
+  "name": "Item 8",
+  "category": "audio",
+  "price": 436.16
+ },
+ {
+  "id": "SKU-20005",
+  "name": "Item 5",
+  "category": "video",
+  "price": 402.82
+ },
+ {
+  "id": "SKU-20006",
+  "name": "Item 6",
+  "category": "video",
+  "price": 274.37
+ }
+]

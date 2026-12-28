@@ -1,0 +1,31 @@
+commit 8d1f16a01f578335f5dba568528d9acc841cf919
+Author: test <test@example.com>
+Date:   Mon Dec 28 15:08:01 2026 +0200
+
+    iteration 2: run rating lookups in a thread pool
+
+diff --git a/build.py b/build.py
+index 4603cd3..a4b0e41 100644
+--- a/build.py
++++ b/build.py
+@@ -1,5 +1,6 @@
+ """Build a catalog report: load -> dedupe -> enrich (slow rating lookup) -> render."""
+ import hashlib, json, sys, time
++from concurrent.futures import ThreadPoolExecutor
+ from datetime import datetime, timezone
+ 
+ 
+@@ -24,8 +25,11 @@ def dedupe(records):
+ 
+ 
+ def enrich(records):
+-    for r in records:
+-        r["rating"] = lookup_rating(r["id"])
++    # Lookups are I/O-bound and independent; Executor.map returns results in input order.
++    with ThreadPoolExecutor(max_workers=16) as pool:
++        ratings = pool.map(lookup_rating, [r["id"] for r in records])
++        for r, rating in zip(records, ratings):
++            r["rating"] = rating
+     return records
+ 
+ 

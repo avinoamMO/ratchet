@@ -1,0 +1,398 @@
+[
+ {
+  "id": "SKU-10011",
+  "name": "Item 11",
+  "category": "audio",
+  "price": 16.05
+ },
+ {
+  "id": "SKU-10003",
+  "name": "Item 3",
+  "category": "storage",
+  "price": 327.54
+ },
+ {
+  "id": "SKU-10043",
+  "name": "Item 43",
+  "category": "audio",
+  "price": 194.93
+ },
+ {
+  "id": "SKU-10002",
+  "name": "Item 2",
+  "category": "storage",
+  "price": 381.68
+ },
+ {
+  "id": "SKU-10018",
+  "name": "Item 18",
+  "category": "video",
+  "price": 381.67
+ },
+ {
+  "id": "SKU-10058",
+  "name": "Item 58",
+  "category": "audio",
+  "price": 229.23
+ },
+ {
+  "id": "SKU-10049",
+  "name": "Item 49",
+  "category": "storage",
+  "price": 245.04
+ },
+ {
+  "id": "SKU-10004",
+  "name": "Item 4",
+  "category": "video",
+  "price": 51.46
+ },
+ {
+  "id": "SKU-10015",
+  "name": "Item 15",
+  "category": "video",
+  "price": 383.03
+ },
+ {
+  "id": "SKU-10054",
+  "name": "Item 54",
+  "category": "video",
+  "price": 277.62
+ },
+ {
+  "id": "SKU-10053",
+  "name": "Item 53",
+  "category": "audio",
+  "price": 403.26
+ },
+ {
+  "id": "SKU-10028",
+  "name": "Item 28",
+  "category": "audio",
+  "price": 242.71
+ },
+ {
+  "id": "SKU-10050",
+  "name": "Item 50",
+  "category": "cables",
+  "price": 210.14
+ },
+ {
+  "id": "SKU-10059",
+  "name": "Item 59",
+  "category": "cables",
+  "price": 128.53
+ },
+ {
+  "id": "SKU-10040",
+  "name": "Item 40",
+  "category": "cables",
+  "price": 476.47
+ },
+ {
+  "id": "SKU-10000",
+  "name": "Item 0",
+  "category": "video",
+  "price": 286.76
+ },
+ {
+  "id": "SKU-10046",
+  "name": "Item 46",
+  "category": "audio",
+  "price": 243.15
+ },
+ {
+  "id": "SKU-10055",
+  "name": "Item 55",
+  "category": "video",
+  "price": 431.2
+ },
+ {
+  "id": "SKU-10036",
+  "name": "Item 36",
+  "category": "storage",
+  "price": 325.34
+ },
+ {
+  "id": "SKU-10038",
+  "name": "Item 38",
+  "category": "audio",
+  "price": 386.41
+ },
+ {
+  "id": "SKU-10051",
+  "name": "Item 51",
+  "category": "audio",
+  "price": 271.55
+ },
+ {
+  "id": "SKU-10048",
+  "name": "Item 48",
+  "category": "video",
+  "price": 470.8
+ },
+ {
+  "id": "SKU-10057",
+  "name": "Item 57",
+  "category": "audio",
+  "price": 46.2
+ },
+ {
+  "id": "SKU-10037",
+  "name": "Item 37",
+  "category": "video",
+  "price": 253.61
+ },
+ {
+  "id": "SKU-10052",
+  "name": "Item 52",
+  "category": "cables",
+  "price": 231.78
+ },
+ {
+  "id": "SKU-10039",
+  "name": "Item 39",
+  "category": "video",
+  "price": 205.21
+ },
+ {
+  "id": "SKU-10022",
+  "name": "Item 22",
+  "category": "cables",
+  "price": 64.84
+ },
+ {
+  "id": "SKU-10034",
+  "name": "Item 34",
+  "category": "audio",
+  "price": 237.31
+ },
+ {
+  "id": "SKU-10005",
+  "name": "Item 5",
+  "category": "audio",
+  "price": 447.19
+ },
+ {
+  "id": "SKU-10023",
+  "name": "Item 23",
+  "category": "cables",
+  "price": 448.31
+ },
+ {
+  "id": "SKU-10051",
+  "name": "Item 51",
+  "category": "audio",
+  "price": 271.55
+ },
+ {
+  "id": "SKU-10009",
+  "name": "Item 9",
+  "category": "video",
+  "price": 297.62
+ },
+ {
+  "id": "SKU-10025",
+  "name": "Item 25",
+  "category": "video",
+  "price": 155.17
+ },
+ {
+  "id": "SKU-10035",
+  "name": "Item 35",
+  "category": "cables",
+  "price": 353.17
+ },
+ {
+  "id": "SKU-10014",
+  "name": "Item 14",
+  "category": "storage",
+  "price": 364.3
+ },
+ {
+  "id": "SKU-10047",
+  "name": "Item 47",
+  "category": "cables",
+  "price": 287.15
+ },
+ {
+  "id": "SKU-10027",
+  "name": "Item 27",
+  "category": "storage",
+  "price": 296.56
+ },
+ {
+  "id": "SKU-10013",
+  "name": "Item 13",
+  "category": "storage",
+  "price": 344.81
+ },
+ {
+  "id": "SKU-10032",
+  "name": "Item 32",
+  "category": "audio",
+  "price": 390.33
+ },
+ {
+  "id": "SKU-10056",
+  "name": "Item 56",
+  "category": "cables",
+  "price": 21.07
+ },
+ {
+  "id": "SKU-10006",
+  "name": "Item 6",
+  "category": "storage",
+  "price": 219.22
+ },
+ {
+  "id": "SKU-10039",
+  "name": "Item 39",
+  "category": "video",
+  "price": 205.21
+ },
+ {
+  "id": "SKU-10012",
+  "name": "Item 12",
+  "category": "audio",
+  "price": 469.88
+ },
+ {
+  "id": "SKU-10026",
+  "name": "Item 26",
+  "category": "storage",
+  "price": 423.87
+ },
+ {
+  "id": "SKU-10022",
+  "name": "Item 22",
+  "category": "cables",
+  "price": 64.84
+ },
+ {
+  "id": "SKU-10024",
+  "name": "Item 24",
+  "category": "storage",
+  "price": 256.32
+ },
+ {
+  "id": "SKU-10019",
+  "name": "Item 19",
+  "category": "cables",
+  "price": 463.62
+ },
+ {
+  "id": "SKU-10001",
+  "name": "Item 1",
+  "category": "audio",
+  "price": 131.26
+ },
+ {
+  "id": "SKU-10007",
+  "name": "Item 7",
+  "category": "audio",
+  "price": 349.44
+ },
+ {
+  "id": "SKU-10030",
+  "name": "Item 30",
+  "category": "video",
+  "price": 186.73
+ },
+ {
+  "id": "SKU-10031",
+  "name": "Item 31",
+  "category": "cables",
+  "price": 47.8
+ },
+ {
+  "id": "SKU-10011",
+  "name": "Item 11",
+  "category": "audio",
+  "price": 16.05
+ },
+ {
+  "id": "SKU-10044",
+  "name": "Item 44",
+  "category": "video",
+  "price": 261.75
+ },
+ {
+  "id": "SKU-10029",
+  "name": "Item 29",
+  "category": "storage",
+  "price": 210.09
+ },
+ {
+  "id": "SKU-10018",
+  "name": "Item 18",
+  "category": "video",
+  "price": 381.67
+ },
+ {
+  "id": "SKU-10045",
+  "name": "Item 45",
+  "category": "video",
+  "price": 215.91
+ },
+ {
+  "id": "SKU-10041",
+  "name": "Item 41",
+  "category": "cables",
+  "price": 232.27
+ },
+ {
+  "id": "SKU-10017",
+  "name": "Item 17",
+  "category": "cables",
+  "price": 119.28
+ },
+ {
+  "id": "SKU-10042",
+  "name": "Item 42",
+  "category": "cables",
+  "price": 331.31
+ },
+ {
+  "id": "SKU-10010",
+  "name": "Item 10",
+  "category": "audio",
+  "price": 451.21
+ },
+ {
+  "id": "SKU-10007",
+  "name": "Item 7",
+  "category": "audio",
+  "price": 349.44
+ },
+ {
+  "id": "SKU-10033",
+  "name": "Item 33",
+  "category": "storage",
+  "price": 188.41
+ },
+ {
+  "id": "SKU-10016",
+  "name": "Item 16",
+  "category": "storage",
+  "price": 278.67
+ },
+ {
+  "id": "SKU-10020",
+  "name": "Item 20",
+  "category": "storage",
+  "price": 419.6
+ },
+ {
+  "id": "SKU-10021",
+  "name": "Item 21",
+  "category": "audio",
+  "price": 97.02
+ },
+ {
+  "id": "SKU-10008",
+  "name": "Item 8",
+  "category": "cables",
+  "price": 362.16
+ }
+]
